@@ -1,54 +1,34 @@
 package web.handler;
 
-import java.io.IOException;
-
-import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import web.service.RegistrationService;
 
+import java.io.IOException;
 
-/**
- * HTTP end-point to handle registration request.
- */
-public class RegistrationServlet  extends HttpServlet{
-
-	@Override
-	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException, ServletException {	
-		System.out.println("[RegistrationServlet] GET");
-		
-		doPost(req, resp);
-	}
+@SuppressWarnings("serial")
+public class RegistrationServlet extends HttpServlet {
 
 	@Override
-	protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException, ServletException {		
-		System.out.println("[RegistrationServlet] POST");
-		
-		String fName = req.getParameter("fname");
-		String lName = req.getParameter("lname");
-		String email = req.getParameter("email");
-		String dob = req.getParameter("dob");
-		
-		// Call registration business logic
-		//
-		if (fName == null || lName == null || email == null || dob == null ||
-			    fName.isEmpty() || lName.isEmpty() || email.isEmpty() || dob.isEmpty()) {
+	protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
 
-			    resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-			    resp.getWriter().println("{\"status\": \"error\", \"message\": \"Missing fields\"}");
-			    return;
-			}
-		RegistrationService.register(fName, lName, email, dob);
-		
-		// Writes a status ok message: just to test servlet functionality.
-		//
-		resp.setContentType("application/json");
-		resp.setStatus(HttpServletResponse.SC_OK);				
-		resp.getWriter().println("{\"status\": \"ok\"}");
-		
+	    String fName = req.getParameter("fname");
+	    String lName = req.getParameter("lname");
+	    String email = req.getParameter("email");
+	    String dob = req.getParameter("dob");
+
+	    boolean result = RegistrationService.register(fName, lName, email, dob);
+
+	    if (result) {
+	        resp.getWriter().println(
+	            "<html><head><title>success</title></head><body>Registration Success</body></html>"
+	        );
+	    } else {
+	        resp.getWriter().println(
+	            "<html><head><title>fail</title></head><body>Registration Failed</body></html>"
+	        );
+	    }
 	}
-
-
 }

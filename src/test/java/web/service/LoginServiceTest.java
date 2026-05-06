@@ -4,10 +4,7 @@ import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
-import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 import org.openqa.selenium.chrome.ChromeDriver;
 
 public class LoginServiceTest {
@@ -17,12 +14,12 @@ public class LoginServiceTest {
     @Before
     public void setUp() {
 
-        // CHANGE path if needed
         System.setProperty("webdriver.chrome.driver", "C:\\chromedriver\\chromedriver.exe");
 
         driver = new ChromeDriver();
 
-        // CHANGE path if needed
+        driver.manage().timeouts().implicitlyWait(java.time.Duration.ofSeconds(5));
+
         driver.get("file:///D:/Down/java_projects/task7_1P/pages/login.html");
     }
 
@@ -33,149 +30,137 @@ public class LoginServiceTest {
         }
     }
 
-    // ================================
-    // ✅ SUCCESS TEST
-    // ================================
+    // =========================
+    // ✅ SUCCESS
+    // =========================
     @Test
     public void testLoginSuccess() throws InterruptedException {
 
         driver.findElement(By.id("username")).sendKeys("palak");
         driver.findElement(By.id("passwd")).sendKeys("palak_pass");
 
-        // BEST FIX
         ((JavascriptExecutor) driver).executeScript(
             "document.getElementById('dob').value='1990-01-01';"
         );
 
-        driver.findElement(By.cssSelector("[type=submit]")).click();
+        driver.findElement(By.id("loginBtn")).click();
 
         Thread.sleep(1000);
 
-        String title = driver.getTitle();
-        System.out.println("Title: " + title);
-
-        Assert.assertEquals("success", title);
+        Assert.assertEquals("success", driver.getTitle());
     }
 
-    // ================================
+    // =========================
     // ❌ WRONG PASSWORD
-    // ================================
+    // =========================
     @Test
-    public void testLoginFail_WrongPassword() {
+    public void testLoginFail_WrongPassword() throws InterruptedException {
 
         driver.findElement(By.id("username")).sendKeys("palak");
         driver.findElement(By.id("passwd")).sendKeys("wrong");
         driver.findElement(By.id("dob")).sendKeys("1990-01-01");
 
-        driver.findElement(By.cssSelector("[type=submit]")).click();
+        driver.findElement(By.id("loginBtn")).click();
 
-        String title = driver.getTitle();
+        Thread.sleep(1000);
 
-        Assert.assertEquals("fail", title);
+        Assert.assertEquals("fail", driver.getTitle());
     }
 
-    // ================================
+    // =========================
     // ❌ WRONG USERNAME
-    // ================================
+    // =========================
     @Test
-    public void testLoginFail_WrongUsername() {
+    public void testLoginFail_WrongUsername() throws InterruptedException {
 
         driver.findElement(By.id("username")).sendKeys("wrong");
         driver.findElement(By.id("passwd")).sendKeys("palak_pass");
         driver.findElement(By.id("dob")).sendKeys("1990-01-01");
 
-        driver.findElement(By.cssSelector("[type=submit]")).click();
+        driver.findElement(By.id("loginBtn")).click();
 
-        String title = driver.getTitle();
+        Thread.sleep(1000);
 
-        Assert.assertEquals("fail", title);
+        Assert.assertEquals("fail", driver.getTitle());
     }
 
-    // ================================
+    // =========================
     // ❌ WRONG DOB
-    // ================================
+    // =========================
     @Test
-    public void testLoginFail_WrongDOB() {
+    public void testLoginFail_WrongDOB() throws InterruptedException {
 
         driver.findElement(By.id("username")).sendKeys("palak");
         driver.findElement(By.id("passwd")).sendKeys("palak_pass");
         driver.findElement(By.id("dob")).sendKeys("2000-01-01");
 
-        driver.findElement(By.cssSelector("[type=submit]")).click();
+        driver.findElement(By.id("loginBtn")).click();
 
-        String title = driver.getTitle();
+        Thread.sleep(1000);
 
-        Assert.assertEquals("fail", title);
+        Assert.assertEquals("fail", driver.getTitle());
     }
-
-    // ================================
+    // =========================
     // ❌ EMPTY FIELDS
-    // ================================
+    // =========================
     @Test
-    public void testLoginFail_EmptyFields() {
+    public void testLoginFail_EmptyFields() throws InterruptedException {
 
-        driver.findElement(By.id("username")).sendKeys("");
-        driver.findElement(By.id("passwd")).sendKeys("");
-        driver.findElement(By.id("dob")).sendKeys("");
+        driver.findElement(By.id("loginBtn")).click();
 
-        driver.findElement(By.cssSelector("[type=submit]")).click();
+        Thread.sleep(1000);
 
-        String title = driver.getTitle();
-
-        Assert.assertEquals("fail", title);
+        Assert.assertEquals("fail", driver.getTitle());
     }
-
-    // ================================
-    // ❌ INVALID DOB FORMAT
-    // ================================
+    // =========================
+    // ❌ INVALID DOB FORMAT (FIXED)
+    // =========================
     @Test
-    public void testLoginFail_InvalidDOB() {
+    public void testLoginFail_InvalidDOB() throws InterruptedException {
 
         driver.findElement(By.id("username")).sendKeys("palak");
         driver.findElement(By.id("passwd")).sendKeys("palak_pass");
-        WebElement dob = driver.findElement(By.id("dob"));
-        dob.clear();
-        dob.sendKeys("2000-01-01");
 
-        driver.findElement(By.cssSelector("[type=submit]")).click();
+        ((JavascriptExecutor) driver).executeScript(
+            "document.getElementById('dob').value='01-01-1990';"
+        );
 
-        String title = driver.getTitle();
+        driver.findElement(By.id("loginBtn")).click();
 
-        Assert.assertEquals("fail", title);
+        Thread.sleep(1000);
+
+        Assert.assertEquals("fail", driver.getTitle());
     }
-
-    // ================================
+    // =========================
     // ❌ SHORT USERNAME
-    // ================================
+    // =========================
     @Test
-    public void testLoginFail_ShortUsername() {
+    public void testLoginFail_ShortUsername() throws InterruptedException {
 
         driver.findElement(By.id("username")).sendKeys("pa");
         driver.findElement(By.id("passwd")).sendKeys("palak_pass");
         driver.findElement(By.id("dob")).sendKeys("1990-01-01");
 
-        driver.findElement(By.cssSelector("[type=submit]")).click();
+        driver.findElement(By.id("loginBtn")).click();
 
-        String title = driver.getTitle();
+        Thread.sleep(1000);
 
-        Assert.assertEquals("fail", title);
+        Assert.assertEquals("fail", driver.getTitle());
     }
-
-    // ================================
+    // =========================
     // ❌ SHORT PASSWORD
-    // ================================
+    // =========================
     @Test
-    public void testLoginFail_ShortPassword() {
+    public void testLoginFail_ShortPassword() throws InterruptedException {
 
         driver.findElement(By.id("username")).sendKeys("palak");
         driver.findElement(By.id("passwd")).sendKeys("123");
         driver.findElement(By.id("dob")).sendKeys("1990-01-01");
 
-        driver.findElement(By.cssSelector("[type=submit]")).click();
+        driver.findElement(By.id("loginBtn")).click();
 
-        String title = driver.getTitle();
+        Thread.sleep(1000);
 
-        Assert.assertEquals("fail", title);
+        Assert.assertEquals("fail", driver.getTitle());
     }
-
 }
